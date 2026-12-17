@@ -108,21 +108,21 @@ title: Ignight Bio
             glitchStarted = true;
             function rnd(a, b) { return a + Math.random() * (b - a); }
             function burst() {
-                var frames = Math.floor(rnd(3, 7));
+                var frames = Math.floor(rnd(2, 4));
                 (function frame() {
                     if (frames-- <= 0) {
                         img.style.transform = ""; img.style.clipPath = ""; img.style.filter = ""; img.style.boxShadow = "";
                         schedule();
                         return;
                     }
-                    var dx = rnd(-8, 8), dy = rnd(-2, 2), sk = rnd(-3, 3);
+                    var dx = rnd(-3, 3), dy = rnd(-1, 1), sk = rnd(-1, 1);
                     img.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) skewX(" + sk.toFixed(1) + "deg)";
-                    if (Math.random() < .7) {
-                        var top = rnd(0, 70), bottom = rnd(0, 100 - top - 10);
+                    if (Math.random() < .4) {
+                        var top = rnd(0, 70), bottom = rnd(0, 100 - top - 25);
                         img.style.clipPath = "inset(" + top.toFixed(0) + "% 0 " + bottom.toFixed(0) + "% 0)";
                     } else img.style.clipPath = "";
-                    img.style.filter = "contrast(" + rnd(1.1, 1.6).toFixed(2) + ") saturate(" + rnd(1, 2.2).toFixed(2) + ") hue-rotate(" + rnd(-25, 25).toFixed(0) + "deg)";
-                    var r = rnd(3, 8);
+                    img.style.filter = "contrast(" + rnd(1.05, 1.25).toFixed(2) + ") saturate(" + rnd(1, 1.5).toFixed(2) + ") hue-rotate(" + rnd(-10, 10).toFixed(0) + "deg)";
+                    var r = rnd(1.5, 3.5);
                     img.style.boxShadow = (-r).toFixed(1) + "px 0 0 rgba(255,0,60,.55), " + r.toFixed(1) + "px 0 0 rgba(0,255,255,.35)";
                     setTimeout(frame, rnd(30, 70));
                 })();
@@ -190,7 +190,6 @@ title: Ignight Bio
         /* ---- step 2: de-rez the photo in (big pixels -> sharp) ---- */
         function derezPhoto(done) {
             photo.style.display = "block";
-            photo.scrollIntoView({ block: "nearest", behavior: "smooth" });
             function go() {
                 if (finished) return;
                 var w = img.clientWidth || 520, h = img.clientHeight || w;
@@ -224,30 +223,35 @@ title: Ignight Bio
             if (img.complete && img.naturalWidth) go(); else img.addEventListener("load", go);
         }
 
-        /* ---- step 3: decode the red lines in (scrambled glyphs resolve to text) ---- */
+        /* ---- step 3: de-rez the red text in, one section at a time (sections are split by blank lines) ---- */
         function decodeRed(done) {
             outR.style.display = "block";
+            var sections = [[]];
+            redLines.forEach(function (l) {
+                if (!l.text) { sections.push([]); return; }
+                sections[sections.length - 1].push(l);
+            });
+            sections = sections.filter(function (sec) { return sec.length; });
             var i = 0;
-            (function next() {
+            (function nextSection() {
                 if (finished) return;
-                if (i >= redLines.length) { setTimeout(done, 300); return; }
-                var l = redLines[i++], el = line(outR, l);
-                el.classList.add("rez");
-                el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-                if (!l.text) { setTimeout(next, 90); return; }
-                var len = l.text.length, revealed = 0;
-                var perTick = Math.max(2, Math.ceil(len / 14));
+                if (i >= sections.length) { setTimeout(done, 300); return; }
+                if (i > 0) line(outR, { text: "", cls: "gap" });
+                var sec = sections[i++];
+                var els = sec.map(function (l) { var el = line(outR, l); el.classList.add("rez"); return el; });
+                var step = 0, steps = 10;
                 var timer = setInterval(function () {
                     if (finished) { clearInterval(timer); return; }
-                    revealed = Math.min(len, revealed + perTick);
-                    var outStr = l.text.slice(0, revealed);
-                    for (var k = revealed; k < len; k++) {
-                        outStr += l.text.charAt(k) === " " ? " " : glyphs.charAt(Math.floor(Math.random() * glyphs.length));
-                    }
-                    el.textContent = outStr;
-                    if (revealed >= len) clearInterval(timer);
-                }, 28);
-                setTimeout(next, l.cls === "hot" ? 420 : 160);
+                    step++;
+                    sec.forEach(function (l, j) {
+                        var keep = Math.floor(l.text.length * step / steps), str = l.text.slice(0, keep);
+                        for (var k = keep; k < l.text.length; k++) {
+                            str += l.text.charAt(k) === " " ? " " : glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+                        }
+                        els[j].textContent = str;
+                    });
+                    if (step >= steps) { clearInterval(timer); setTimeout(nextSection, 900); }
+                }, 45);
             })();
         }
 
@@ -265,7 +269,6 @@ title: Ignight Bio
                         setTimeout(parkCursor, 500);
                         links.style.display = "block";
                         requestAnimationFrame(function () { links.classList.add("show"); });
-                        links.scrollIntoView({ block: "nearest", behavior: "smooth" });
                         skip.style.display = "none";
                         finished = true;
                     });
@@ -329,7 +332,7 @@ title: Ignight Bio
     .red .sys { color: #a3201a; }
     .red .hot { color: #ffd2c8; }
 
-    .ln.rez { animation: rez-in .35s steps(4) both; }
+    .ln.rez { animation: rez-in .5s steps(5) both; }
     @keyframes rez-in {
         0% { opacity: 0; filter: blur(3px); transform: scaleY(1.6); }
         60% { opacity: .8; filter: blur(1px); transform: scaleY(.9); }
