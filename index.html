@@ -270,10 +270,8 @@ layout: base
         z-index: 1;
     }
 
-    /* the logo image has a black background; screen blending drops the black so the rain shows around it */
-    #title-container .title-image {
-        mix-blend-mode: screen;
-    }
+    /* the logo image is transparent around the letters, so the rain shows through the gaps
+       while the black letter fills and neon outlines sit in front */
     /* make the contents arrange themselves horizontally with 2rem space in between */
     #menu-links {
         display: flex;
@@ -323,8 +321,11 @@ layout: base
 
     /* nudged so the IGNIGHT lettering (not the icon on top) sits at screen center */
     #title-container .title-image {
+        width: 100%;
         margin: auto 0;
-        transform: translateY(-0.5%);
+        transform: translateY(-15.3%);
+        image-rendering: auto;      /* smooth scaling keeps the neon lines clean */
+        filter: grayscale(0) sepia(0) saturate(1.25) hue-rotate(0deg) brightness(1) contrast(1.15) drop-shadow(0 0 10px rgba(255, 40, 20, .55));
     }
 
     /* random color pulse on the logo */
@@ -333,8 +334,8 @@ layout: base
     }
 
     @keyframes logo-pulse {
-        0%, 100% { filter: grayscale(0) sepia(0) saturate(1.25) hue-rotate(0deg) brightness(1) contrast(1.15); }
-        50% { filter: grayscale(1) sepia(1) saturate(6) hue-rotate(var(--pulse-hue)) brightness(1.6) contrast(1.2); }
+        0%, 100% { filter: grayscale(0) sepia(0) saturate(1.25) hue-rotate(0deg) brightness(1) contrast(1.15) drop-shadow(0 0 10px rgba(255, 40, 20, .55)); }
+        50% { filter: grayscale(1) sepia(1) saturate(6) hue-rotate(var(--pulse-hue)) brightness(1.6) contrast(1.2) drop-shadow(0 0 18px rgba(255, 60, 20, .8)); }
     }
 
     #title-text {

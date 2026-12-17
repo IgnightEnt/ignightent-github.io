@@ -21,7 +21,7 @@ images-above-intro-text: false
 images:
 
 - alt: Logo
-  url: Ignight site header.jpeg
+  url: ignight-logo-glow.png
 
 # in case you want to hide the links for some reason
 show-links: true
