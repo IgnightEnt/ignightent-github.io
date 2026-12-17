@@ -3,19 +3,26 @@ layout: base
 title: Ignight Bio
 ---
 <div id="bio-term">
-    <!-- the bio text lives here so it's readable without JavaScript and by search engines;
-         the script below hides it and types it out line by line -->
-    <div id="bio-src">
-        <p class="sys">&gt; incoming transmission ...</p>
-        <p class="sys">&gt; source: IGNIGHT</p>
-        <p class="sys">&gt; decrypting ......... ok</p>
-        <p class="gap"></p>
+    <!-- all bio text lives in normal HTML so it reads without JavaScript and for search engines;
+         the script hides it and plays it back as an animation -->
+
+    <!-- part 1: green, typed out -->
+    <div id="src-green" class="green">
         <p>You've felt it.</p>
         <p>In the dark, on the dance floor, when the bass hits and for one second everything else falls away.</p>
         <p>That feeling is not an accident. It's a signal.</p>
         <p>Something in you is waking up.</p>
-        <p class="gap"></p>
-        <p class="sys">&gt; cat then.log</p>
+    </div>
+    <pre id="out-green" class="green" aria-hidden="true"></pre>
+
+    <!-- part 2: photo, de-rezzes in -->
+    <div id="bio-photo">
+        <img id="photo-img" src="/user-images/Mike%20Ignight%20Pyro%20Flames.jpg" alt="Mike Ignight with pyro flames">
+        <canvas id="photo-canvas" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- part 3: red, decodes in -->
+    <div id="src-red" class="red">
         <p>Mike Ignight was born a drummer. At 8 years old he was already making noise on piano and percussion, because noise felt like truth.</p>
         <p>Symphonic band. Orchestra. Rock, punk, ska, metal. Prep school, high school, college.</p>
         <p>He was learning the code before he knew he was reading it.</p>
@@ -40,17 +47,11 @@ title: Ignight Bio
         <p class="gap"></p>
         <p class="sys">&gt; stay lit_</p>
     </div>
+    <div id="out-red" class="red" aria-hidden="true"></div>
 
-    <div id="bio-intro" aria-hidden="true"></div>
-    <pre id="bio-out" aria-hidden="true"></pre>
-
-    <div id="bio-end">
-        <img src="/user-images/Mike%20Ignight%20Pyro%20Flames.jpg" alt="Mike Ignight with pyro flames">
-        <p class="links">
-            <a href="https://www.instagram.com/p/BbP1mW5hABx/" target="_blank">&gt; view_shared_stages</a><br>
-            <a href="/book">&gt; book_ignight</a><br>
-            <a href="/">&gt; return_home</a>
-        </p>
+    <div id="bio-links" class="red">
+        <a href="/book">&gt; book_ignight</a><br>
+        <a href="/">&gt; return_home</a>
     </div>
 
     <div id="bio-skip" aria-hidden="true">[ tap or press any key to skip ]</div>
@@ -58,21 +59,24 @@ title: Ignight Bio
 
 <script>
     (function () {
-        var src = document.getElementById("bio-src");
-        var out = document.getElementById("bio-out");
-        var end = document.getElementById("bio-end");
-        var skip = document.getElementById("bio-skip");
-        var intro = document.getElementById("bio-intro");
+        var $ = function (id) { return document.getElementById(id); };
+        var srcG = $("src-green"), outG = $("out-green");
+        var photo = $("bio-photo"), img = $("photo-img"), cvs = $("photo-canvas");
+        var srcR = $("src-red"), outR = $("out-red"), links = $("bio-links"), skip = $("bio-skip");
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var glyphs = "█▓▒░#@$%&*/\\|<>01ｱｲｳｴｵｶｷｸ";
 
-        var lines = Array.prototype.map.call(src.querySelectorAll("p"), function (p) {
-            return { text: p.textContent.replace(/\s+/g, " ").trim(), cls: p.className };
-        });
+        function read(src) {
+            return Array.prototype.map.call(src.querySelectorAll("p"), function (p) {
+                return { text: p.textContent.replace(/\s+/g, " ").trim(), cls: p.className };
+            });
+        }
+        var greenLines = read(srcG), redLines = read(srcR);
 
-        function lineEl(l) {
+        function line(parent, l) {
             var d = document.createElement("div");
             d.className = "ln " + l.cls;
-            out.appendChild(d);
+            parent.appendChild(d);
             return d;
         }
 
@@ -80,42 +84,103 @@ title: Ignight Bio
         function finish() {
             if (finished) return;
             finished = true;
-            intro.style.display = "none";
-            out.innerHTML = "";
-            lines.forEach(function (l) { lineEl(l).textContent = l.text; });
+            outG.innerHTML = ""; outR.innerHTML = "";
+            greenLines.forEach(function (l) { line(outG, l).textContent = l.text; });
+            redLines.forEach(function (l) { line(outR, l).textContent = l.text; });
+            cvs.style.display = "none";
+            img.style.opacity = "1";
+            [outG, photo, outR, links].forEach(function (el) { el.style.display = "block"; el.classList.add("show"); });
             skip.style.display = "none";
-            end.style.display = "block";
-            requestAnimationFrame(function () { end.classList.add("show"); });
         }
 
-        src.style.display = "none";
-        out.style.display = "block";
-
+        /* hide the readable copy, show the animated one */
+        srcG.style.display = "none";
+        srcR.style.display = "none";
+        outG.style.display = "block";
         if (reduce) { finish(); return; }
         skip.style.display = "block";
 
-        var i = 0;
-        function next() {
-            if (finished) return;
-            if (i >= lines.length) { setTimeout(finish, 500); return; }
-            var l = lines[i++];
-            var el = lineEl(l);
-            var cursor = document.createElement("span");
-            cursor.className = "cur";
-            cursor.textContent = "█";
-            el.appendChild(cursor);
-            if (!l.text) { cursor.remove(); setTimeout(next, 250); return; }
-            var c = 0;
-            var speed = l.cls === "sys" ? 14 : 8;
-            (function type() {
+        /* ---- step 1: type the green lines ---- */
+        function typeGreen(done) {
+            var i = 0;
+            (function next() {
                 if (finished) return;
-                el.insertBefore(document.createTextNode(l.text.charAt(c++)), cursor);
-                if (c < l.text.length) {
-                    setTimeout(type, speed + (Math.random() < .04 ? 90 : 0));
-                } else {
-                    setTimeout(function () { cursor.remove(); next(); }, l.cls === "hot" ? 600 : 160);
-                }
-                window.scrollTo(0, document.body.scrollHeight);
+                if (i >= greenLines.length) { setTimeout(done, 700); return; }
+                var l = greenLines[i++], el = line(outG, l);
+                var cur = document.createElement("span");
+                cur.className = "cur"; cur.textContent = "█";
+                el.appendChild(cur);
+                var c = 0;
+                (function type() {
+                    if (finished) return;
+                    el.insertBefore(document.createTextNode(l.text.charAt(c++)), cur);
+                    if (c < l.text.length) setTimeout(type, 22 + (Math.random() < .05 ? 110 : 0));
+                    else setTimeout(function () { cur.remove(); next(); }, 380);
+                })();
+            })();
+        }
+
+        /* ---- step 2: de-rez the photo in (big pixels -> sharp) ---- */
+        function derezPhoto(done) {
+            photo.style.display = "block";
+            photo.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            function go() {
+                if (finished) return;
+                var w = img.clientWidth || 520, h = img.clientHeight || w;
+                cvs.width = w; cvs.height = h;
+                cvs.style.display = "block";
+                var ctx = cvs.getContext("2d");
+                var steps = [64, 40, 28, 18, 12, 8, 5, 3, 2, 1], s = 0;
+                var tiny = document.createElement("canvas"), tctx = tiny.getContext("2d");
+                (function step() {
+                    if (finished) return;
+                    var px = steps[s];
+                    var tw = Math.max(1, Math.ceil(w / px)), th = Math.max(1, Math.ceil(h / px));
+                    tiny.width = tw; tiny.height = th;
+                    tctx.drawImage(img, 0, 0, tw, th);
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.globalAlpha = Math.min(1, .25 + s / (steps.length - 1));
+                    ctx.drawImage(tiny, 0, 0, tw, th, 0, 0, w, h);
+                    /* random scanline tears while it resolves */
+                    if (px > 2) {
+                        for (var t = 0; t < 3; t++) {
+                            var y = Math.random() * h, bh = 2 + Math.random() * 10, dx = (Math.random() - .5) * 30;
+                            ctx.drawImage(cvs, 0, y, w, bh, dx, y, w, bh);
+                        }
+                    }
+                    s++;
+                    if (s < steps.length) setTimeout(step, 70 + Math.random() * 60);
+                    else { img.style.opacity = "1"; cvs.style.display = "none"; setTimeout(done, 500); }
+                })();
+            }
+            if (img.complete && img.naturalWidth) go(); else img.addEventListener("load", go);
+        }
+
+        /* ---- step 3: decode the red lines in (scrambled glyphs resolve to text) ---- */
+        function decodeRed(done) {
+            outR.style.display = "block";
+            var i = 0;
+            (function next() {
+                if (finished) return;
+                if (i >= redLines.length) { setTimeout(done, 300); return; }
+                var l = redLines[i++], el = line(outR, l);
+                el.classList.add("rez");
+                el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                if (!l.text) { setTimeout(next, 90); return; }
+                var len = l.text.length, revealed = 0;
+                var perTick = Math.max(2, Math.ceil(len / 14));
+                var timer = setInterval(function () {
+                    if (finished) { clearInterval(timer); return; }
+                    revealed = Math.min(len, revealed + perTick);
+                    var outStr = l.text.slice(0, revealed);
+                    for (var k = revealed; k < len; k++) {
+                        outStr += l.text.charAt(k) === " " ? " " : glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+                    }
+                    el.textContent = outStr;
+                    if (revealed >= len) clearInterval(timer);
+                }, 28);
+                setTimeout(next, l.cls === "hot" ? 420 : 160);
             })();
         }
 
@@ -126,42 +191,25 @@ title: Ignight Bio
             }, { passive: true });
         });
 
-        /* Neo-style opener: blank screen, cursor, short lines that type, hold, then wipe */
-        var introLines = ["Wake up...", "The night has you...", "Follow the fire."];
-        function runIntro(k) {
-            if (finished) return;
-            if (k >= introLines.length) {
-                intro.style.display = "none";
-                setTimeout(next, 500);
-                return;
-            }
-            intro.textContent = "";
-            var cur = document.createElement("span");
-            cur.className = "cur";
-            cur.textContent = "█";
-            intro.appendChild(cur);
-            var txt = introLines[k], c = 0;
-            setTimeout(function type() {
-                if (finished) return;
-                intro.insertBefore(document.createTextNode(txt.charAt(c++)), cur);
-                if (c < txt.length) {
-                    setTimeout(type, 55 + Math.random() * 70);
-                } else {
-                    setTimeout(function () {
-                        intro.textContent = "";
-                        intro.appendChild(cur);
-                        setTimeout(function () { runIntro(k + 1); }, 650);
-                    }, 1700);
-                }
-            }, k === 0 ? 1400 : 250);
-        }
-        intro.style.display = "block";
-        runIntro(0);
+        setTimeout(function () {
+            typeGreen(function () {
+                derezPhoto(function () {
+                    decodeRed(function () {
+                        links.style.display = "block";
+                        requestAnimationFrame(function () { links.classList.add("show"); });
+                        links.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                        skip.style.display = "none";
+                        finished = true;
+                    });
+                });
+            });
+        }, 900);
     })();
 </script>
 
 <style>
-    /* this page only: green phosphor terminal (extra-specific selectors so they beat the site-wide styles, which load later) */
+    /* this page: green phosphor terminal that turns red after the photo.
+       extra-specific selectors so they beat the site-wide styles, which load later */
     html:root {
         --color-background: #000000;
         --color-foreground: #00ff41;
@@ -177,7 +225,6 @@ title: Ignight Bio
         opacity: .1;
     }
 
-    /* let the page scroll as text types */
     html body #container {
         display: block;
         height: auto;
@@ -193,16 +240,9 @@ title: Ignight Bio
         line-height: 1.65;
     }
 
-    #bio-src p { margin-bottom: .2em; }
+    #src-green p, #src-red p { margin-bottom: .2em; }
 
-    #bio-intro {
-        display: none;
-        font-size: 22px;
-        min-height: 1.6em;
-        color: var(--color-foreground);
-    }
-
-    #bio-out {
+    #out-green, #out-red {
         display: none;
         font-family: inherit;
         white-space: pre-wrap;
@@ -210,37 +250,61 @@ title: Ignight Bio
     }
 
     .ln { min-height: 1.65em; }
-    .ln.sys { color: var(--color-dim); }
-    .ln.hot, #bio-src .hot { color: var(--color-hot); }
 
-    .cur {
-        animation: blink 1s infinite steps(1);
+    /* red section */
+    .red {
+        color: #ff3b2f;
+        text-shadow: 0 0 2px rgba(255, 59, 47, .9), 0 0 10px rgba(255, 30, 20, .45);
+    }
+    .red .sys { color: #a3201a; }
+    .red .hot { color: #ffd2c8; }
+
+    .ln.rez { animation: rez-in .35s steps(4) both; }
+    @keyframes rez-in {
+        0% { opacity: 0; filter: blur(3px); transform: scaleY(1.6); }
+        60% { opacity: .8; filter: blur(1px); transform: scaleY(.9); }
+        100% { opacity: 1; filter: none; transform: none; }
     }
 
-    #bio-end {
+    .cur { animation: blink 1s infinite steps(1); }
+
+    /* photo */
+    #bio-photo {
         display: none;
-        margin-top: 2.5em;
-        opacity: 0;
-        transition: opacity 1.2s ease;
-    }
-
-    #bio-end.show { opacity: 1; }
-
-    #bio-end img {
+        position: relative;
         max-width: 520px;
+        margin: 2.2em 0;
+    }
+    #photo-img {
         width: 100%;
-        margin-bottom: 1.5em;
+        margin: 0;
+        display: block;
+        opacity: 0;
         filter: contrast(1.05);
-        box-shadow: 0 0 0 1px var(--color-dim);
+        box-shadow: 0 0 0 1px #5a1410;
+    }
+    #photo-canvas {
+        display: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
     }
 
-    #bio-end .links a {
-        color: var(--color-hot) !important;
-        text-decoration: none;
+    /* links */
+    #bio-links {
+        display: none;
+        margin-top: 2em;
+        opacity: 0;
+        transition: opacity 1s ease;
         line-height: 2;
     }
-
-    #bio-end .links a:hover { text-shadow: 2px 0 rgba(255, 0, 60, .6), -2px 0 rgba(0, 255, 255, .5); }
+    #bio-links.show { opacity: 1; }
+    #bio-links a {
+        color: #ffd2c8 !important;
+        text-decoration: none;
+    }
+    #bio-links a:hover { text-shadow: 2px 0 rgba(255, 0, 60, .7), -2px 0 rgba(0, 255, 255, .5); }
 
     #bio-skip {
         display: none;
@@ -254,7 +318,6 @@ title: Ignight Bio
 
     @media screen and (max-width: 600px) {
         #bio-term { font-size: 14px; padding: 2vh 14px 10vh; }
-        #bio-intro { font-size: 17px; }
         #bio-skip { left: 0; right: 0; text-align: center; }
     }
 </style>
