@@ -1,0 +1,219 @@
+---
+layout: base
+title: Ignight Bio
+---
+<div id="bio-term">
+    <!-- the bio text lives here so it's readable without JavaScript and by search engines;
+         the script below hides it and types it out line by line -->
+    <div id="bio-src">
+        <p class="sys">&gt; incoming transmission ...</p>
+        <p class="sys">&gt; source: IGNIGHT</p>
+        <p class="sys">&gt; decrypting ......... ok</p>
+        <p class="gap"></p>
+        <p>You've felt it.</p>
+        <p>In the dark, on the dance floor, when the bass hits and for one second everything else falls away.</p>
+        <p>That feeling is not an accident. It's a signal.</p>
+        <p>Something in you is waking up.</p>
+        <p class="gap"></p>
+        <p class="sys">&gt; cat then.log</p>
+        <p>Mike Ignight was born a drummer. At 8 years old he was already making noise on piano and percussion, because noise felt like truth.</p>
+        <p>Symphonic band. Orchestra. Rock, punk, ska, metal. Prep school, high school, college.</p>
+        <p>He was learning the code before he knew he was reading it.</p>
+        <p>The 90s showed him electronic music. Then, in 2010, Tiësto at Ultra Miami showed him the fire.</p>
+        <p>One night. One crowd. The choice was made: the sticks became decks. He would produce. He would DJ. There was no going back.</p>
+        <p class="gap"></p>
+        <p class="sys">&gt; cat now.log</p>
+        <p>He has opened for Autograf, Curbi, N2N, Yolanda Be Cool and SkiiTour, taken a DJ lesson from A-Trak, and shared stages with Skrillex, Zeds Dead, Diplo, Flosstradamus, Destructo, Louis the Child, Anna Lunoe, Wax Motif, Kill the Noise, Tchami, and more.</p>
+        <p>You haven't heard of Ignight because he kept to the shadows.</p>
+        <p>That ends now.</p>
+        <p class="gap"></p>
+        <p>Most nightlife sells you a way to forget. Ignight offers a way to remember: who you are, who's beside you, and what happens when we lose ourselves in the music together.</p>
+        <p>That's why he co-founded Sundown Music Festival, Secret Dance Addiction and Ignight Entertainment: to build nights that leave people healthier, more connected and more awake than when they arrived.</p>
+        <p class="gap"></p>
+        <p>The music draws on ancient wisdom and old spiritual fire: a spark that spreads, a light that shows you what's real.</p>
+        <p>Original productions. Immersive audio. The strangest foley sounds you've ever heard. Effects for video games. Themes for film.</p>
+        <p>Different forms. One purpose.</p>
+        <p class="hot">To light you up.</p>
+        <p class="gap"></p>
+        <p>This is your invitation.</p>
+        <p class="hot">Step into the fire.</p>
+        <p class="gap"></p>
+        <p class="sys">&gt; stay lit_</p>
+    </div>
+
+    <pre id="bio-out" aria-hidden="true"></pre>
+
+    <div id="bio-end">
+        <img src="/user-images/Mike%20Ignight%20Pyro%20Flames.jpg" alt="Mike Ignight with pyro flames">
+        <p class="links">
+            <a href="https://www.instagram.com/p/BbP1mW5hABx/" target="_blank">&gt; view_shared_stages</a><br>
+            <a href="/book">&gt; book_ignight</a><br>
+            <a href="/">&gt; return_home</a>
+        </p>
+    </div>
+
+    <div id="bio-skip" aria-hidden="true">[ tap or press any key to skip ]</div>
+</div>
+
+<script>
+    (function () {
+        var src = document.getElementById("bio-src");
+        var out = document.getElementById("bio-out");
+        var end = document.getElementById("bio-end");
+        var skip = document.getElementById("bio-skip");
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        var lines = Array.prototype.map.call(src.querySelectorAll("p"), function (p) {
+            return { text: p.textContent.replace(/\s+/g, " ").trim(), cls: p.className };
+        });
+
+        function lineEl(l) {
+            var d = document.createElement("div");
+            d.className = "ln " + l.cls;
+            out.appendChild(d);
+            return d;
+        }
+
+        var finished = false;
+        function finish() {
+            if (finished) return;
+            finished = true;
+            out.innerHTML = "";
+            lines.forEach(function (l) { lineEl(l).textContent = l.text; });
+            skip.style.display = "none";
+            end.style.display = "block";
+            requestAnimationFrame(function () { end.classList.add("show"); });
+        }
+
+        src.style.display = "none";
+        out.style.display = "block";
+
+        if (reduce) { finish(); return; }
+        skip.style.display = "block";
+
+        var i = 0;
+        function next() {
+            if (finished) return;
+            if (i >= lines.length) { setTimeout(finish, 500); return; }
+            var l = lines[i++];
+            var el = lineEl(l);
+            var cursor = document.createElement("span");
+            cursor.className = "cur";
+            cursor.textContent = "█";
+            el.appendChild(cursor);
+            if (!l.text) { cursor.remove(); setTimeout(next, 250); return; }
+            var c = 0;
+            var speed = l.cls === "sys" ? 28 : 16;
+            (function type() {
+                if (finished) return;
+                el.insertBefore(document.createTextNode(l.text.charAt(c++)), cursor);
+                if (c < l.text.length) {
+                    setTimeout(type, speed + (Math.random() < .05 ? 120 : 0));
+                } else {
+                    setTimeout(function () { cursor.remove(); next(); }, l.cls === "hot" ? 700 : 260);
+                }
+                window.scrollTo(0, document.body.scrollHeight);
+            })();
+        }
+
+        ["click", "keydown", "touchstart"].forEach(function (ev) {
+            window.addEventListener(ev, function (e) {
+                if (e.target.closest && e.target.closest("a")) return;
+                finish();
+            }, { passive: true });
+        });
+
+        setTimeout(next, 600);
+    })();
+</script>
+
+<style>
+    /* this page only: green phosphor terminal (extra-specific selectors so they beat the site-wide styles, which load later) */
+    html:root {
+        --color-background: #000000;
+        --color-foreground: #00ff41;
+        --color-dim: #0a8f2a;
+        --color-hot: #c8ffd0;
+        --glow: 0 0 2px rgba(0, 255, 65, .85), 0 0 10px rgba(0, 255, 65, .35);
+    }
+
+    html body::after {
+        background:
+            radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .75) 100%),
+            url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 1  0 0 0 0 .3  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+        opacity: .1;
+    }
+
+    /* let the page scroll as text types */
+    html body #container {
+        display: block;
+        height: auto;
+        min-height: calc(100vh - calc(var(--margin) * 2));
+    }
+
+    #bio-term {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 4vh 0 10vh;
+        text-align: left;
+        font-size: 17px;
+        line-height: 1.65;
+    }
+
+    #bio-src p { margin-bottom: .2em; }
+
+    #bio-out {
+        display: none;
+        font-family: inherit;
+        white-space: pre-wrap;
+        margin: 0;
+    }
+
+    .ln { min-height: 1.65em; }
+    .ln.sys { color: var(--color-dim); }
+    .ln.hot, #bio-src .hot { color: var(--color-hot); }
+
+    .cur {
+        animation: blink 1s infinite steps(1);
+    }
+
+    #bio-end {
+        display: none;
+        margin-top: 2.5em;
+        opacity: 0;
+        transition: opacity 1.2s ease;
+    }
+
+    #bio-end.show { opacity: 1; }
+
+    #bio-end img {
+        max-width: 520px;
+        width: 100%;
+        margin-bottom: 1.5em;
+        filter: contrast(1.05);
+        box-shadow: 0 0 0 1px var(--color-dim);
+    }
+
+    #bio-end .links a {
+        color: var(--color-hot) !important;
+        text-decoration: none;
+        line-height: 2;
+    }
+
+    #bio-end .links a:hover { text-shadow: 2px 0 rgba(255, 0, 60, .6), -2px 0 rgba(0, 255, 255, .5); }
+
+    #bio-skip {
+        display: none;
+        position: fixed;
+        right: 1.2rem;
+        bottom: 1rem;
+        font-size: 12px;
+        color: var(--color-dim);
+        z-index: 10000;
+    }
+
+    @media screen and (max-width: 600px) {
+        #bio-term { font-size: 14px; padding: 2vh 14px 10vh; }
+        #bio-skip { left: 0; right: 0; text-align: center; }
+    }
+</style>
