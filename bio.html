@@ -27,7 +27,7 @@ title: Ignight Bio
     <!-- part 3: red, decodes in -->
     <div id="src-red" class="red">
         <p>Most nightlife sells you a way to forget, to escape. Some might call it a blue pill. Ignight offers a way to remember: who you are, who's beside you, what happens when we lose ourselves in the music together, and why we crave this type of connection.</p>
-        <p>The why is to host nights that leave people healthier, more awake, and more connected... To ignite people with the passionate spark of conscious fire... To shine a beacon through the divisive loneliness epidemic- to truly Light Up The Night.</p>
+        <p>Our why is to host nights that leave people healthier, more awake, and more connected... To ignite people with the passionate spark of conscious fire... To shine a beacon through the divisive loneliness epidemic- to truly Light Up The Night.</p>
         <p class="gap"></p>
         <p>Music is the drug. It draws on ancient wisdom and casts spiritual fire: a spark that spreads, a light that cuts through the dark.</p>
         <p>Original productions. Immersive audio. The strangest foley sounds you've ever heard. Effects for video games. Themes for film.</p>
@@ -38,8 +38,6 @@ title: Ignight Bio
         <p class="hot">Take the red pill.</p>
         <p class="hot">Step into the fire.</p>
         <p class="gap"></p>
-        <p class="sys staylit">&gt; stay lit_</p>
-        <p class="gap"></p>
         <p class="sys">&gt; .bio</p>
         <p>Mike Ignight was born a drummer. At 8 years old he was already making noise on piano and percussion, because noise felt like truth.</p>
         <p>Mike was learning code before he knew he was reading it. He wrote his first programs before he was 14.</p>
@@ -47,9 +45,10 @@ title: Ignight Bio
         <p>One night. One crowd. The choice was made: the sticks became decks. He would produce. He would DJ. There was no going back.</p>
         <p class="gap"></p>
         <p>He has watched and learned from the best, opened for acts like Autograf, Curbi, Yolanda Be Cool, and more, and has shared stages with Skrillex, A-Trak, Zeds Dead, Diplo, Dillon Francis, Flosstradamus, Louis the Child, Anna Lunoe, Wax Motif, Kill the Noise, Tchami, and more.</p>
+        <p class="gap"></p>
         <p>Ignight doesn't broadcast the signal.</p>
         <p>The signal finds who it's meant for.</p>
-        <p class="hot">It found you. So you must be ready for it.</p>
+        <p class="hot staylit">It found you. So you must be ready for it.</p>
     </div>
     <div id="out-red" class="red" aria-hidden="true"></div>
 
@@ -91,7 +90,7 @@ title: Ignight Bio
             return d;
         }
 
-        /* park a blinking cursor at the end of the "> stay lit" line */
+        /* park a blinking cursor at the end of the closing line (marked .staylit) */
         function parkCursor() {
             var last = outR.querySelector(".staylit");
             if (!last || last.querySelector(".cur")) return;
