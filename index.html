@@ -70,7 +70,7 @@ layout: base
             function frame() {
                 /* scramble a few characters */
                 var chars = label.split("");
-                var n = Math.floor(rnd(0, Math.min(3, chars.length)));
+                var n = Math.floor(rnd(0, Math.min(2, chars.length)));
                 for (var k = 0; k < n; k++) {
                     var idx = Math.floor(Math.random() * chars.length);
                     if (chars[idx] !== " ") chars[idx] = pick(glyphs);
@@ -78,7 +78,7 @@ layout: base
                 el.textContent = chars.join("");
 
                 /* jump, skew, slice, split colors */
-                var dx = rnd(-6, 6), dy = rnd(-3, 3), sk = rnd(-12, 12);
+                var dx = rnd(-2, 2), dy = rnd(-1, 1), sk = rnd(-4, 4);
                 el.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) skewX(" + sk.toFixed(1) + "deg)";
                 if (Math.random() < .6) {
                     var top = rnd(0, 60), bottom = rnd(0, 100 - top - 15);
@@ -86,15 +86,15 @@ layout: base
                 } else {
                     el.style.clipPath = "";
                 }
-                var r = rnd(-5, 5), c = rnd(-5, 5);
+                var r = rnd(-2.5, 2.5), c = rnd(-2.5, 2.5);
                 el.style.textShadow = r.toFixed(1) + "px 0 rgba(255,0,60,.85), " + c.toFixed(1) + "px 0 rgba(0,255,255,.55)";
                 el.style.opacity = Math.random() < .12 ? ".35" : "";
             }
 
             function burst() {
                 if (timer) return;
-                var frames = Math.floor(rnd(5, 13));
-                var speed = rnd(30, 70);
+                var frames = Math.floor(rnd(2, 5));
+                var speed = rnd(25, 45);
                 frame();
                 timer = setInterval(function () {
                     if (--frames <= 0) { reset(); return; }
@@ -105,6 +105,8 @@ layout: base
             el.addEventListener("mouseenter", burst);
             el.addEventListener("focus", burst);
             el.addEventListener("touchstart", burst, { passive: true });
+            el.addEventListener("mouseleave", reset);
+            el.addEventListener("blur", reset);
         });
     })();
 </script>
