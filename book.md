@@ -1,10 +1,6 @@
 ---
 title: Book Ignight
 ---
-# **Book Ignight**
-
-Bass music, live lights and pyro, all in one act 🔥🌙
-
 <p class="book-sub">Clubs, festivals, private events. Tell us about your night.</p>
 
 <div id="booking-form">
