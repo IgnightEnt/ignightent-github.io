@@ -125,14 +125,12 @@ body::after {
 a.menu-link:hover,
 a.menu-link:focus {
     color: var(--color-hot) !important;
-    text-shadow: 2px 0 rgba(0, 255, 255, .5), -2px 0 rgba(255, 0, 60, .8), var(--glow);
-    animation: glitch .25s infinite steps(2);
 }
 
-@keyframes glitch {
-    0% { transform: translate(0, 0); }
-    50% { transform: translate(-1px, 1px); }
-    100% { transform: translate(1px, -1px); }
+/* the random glitch on hover is driven by a script in index.html */
+.menu-link {
+    display: inline-block;
+    will-change: transform, clip-path;
 }
 
 /* ---- custom pages (Bio, Bookings) ---- */
@@ -203,8 +201,7 @@ a.menu-link:focus {
     body,
     body::after,
     #intro-text p::after,
-    #intro-text h1::after,
-    a.menu-link:hover {
+    #intro-text h1::after {
         animation: none !important;
     }
 }

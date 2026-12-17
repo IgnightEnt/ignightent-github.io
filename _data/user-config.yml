@@ -40,7 +40,7 @@ links:
   new-tab: true
 
 - title: Bio
-  url: user-custom-page
+  url: bio
 
 - title: Bookings
   url: book
