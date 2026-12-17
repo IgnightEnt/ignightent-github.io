@@ -40,13 +40,13 @@ title: Ignight Bio
         <p class="gap"></p>
         <p class="sys staylit">&gt; stay lit_</p>
         <p class="gap"></p>
+        <p class="sys">&gt; .bio</p>
         <p>Mike Ignight was born a drummer. At 8 years old he was already making noise on piano and percussion, because noise felt like truth.</p>
         <p>Symphonic band. Orchestra. Rock, punk, ska, metal. Prep school, high school, college.</p>
         <p>He was learning the code before he knew he was reading it.</p>
         <p>The 90s showed him electronic music. Then, in 2010, Tiësto at Ultra Miami showed him the fire.</p>
         <p>One night. One crowd. The choice was made: the sticks became decks. He would produce. He would DJ. There was no going back.</p>
         <p class="gap"></p>
-        <p class="sys">&gt; cat now.log</p>
         <p>He has opened for Autograf, Curbi, N2N, Yolanda Be Cool and SkiiTour, taken a DJ lesson from A-Trak, and shared stages with Skrillex, Zeds Dead, Diplo, Flosstradamus, Destructo, Louis the Child, Anna Lunoe, Wax Motif, Kill the Noise, Tchami, and more.</p>
         <p>You haven't heard of Ignight because he kept to the shadows.</p>
         <p>That ends now.</p>
@@ -102,6 +102,36 @@ title: Ignight Bio
             last.appendChild(cur);
         }
 
+        /* random photo glitch: every 10-20 seconds, a short burst of slices, jumps and color split */
+        var glitchStarted = false;
+        function startPhotoGlitch() {
+            if (glitchStarted || reduce) return;
+            glitchStarted = true;
+            function rnd(a, b) { return a + Math.random() * (b - a); }
+            function burst() {
+                var frames = Math.floor(rnd(3, 7));
+                (function frame() {
+                    if (frames-- <= 0) {
+                        img.style.transform = ""; img.style.clipPath = ""; img.style.filter = ""; img.style.boxShadow = "";
+                        schedule();
+                        return;
+                    }
+                    var dx = rnd(-8, 8), dy = rnd(-2, 2), sk = rnd(-3, 3);
+                    img.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) skewX(" + sk.toFixed(1) + "deg)";
+                    if (Math.random() < .7) {
+                        var top = rnd(0, 70), bottom = rnd(0, 100 - top - 10);
+                        img.style.clipPath = "inset(" + top.toFixed(0) + "% 0 " + bottom.toFixed(0) + "% 0)";
+                    } else img.style.clipPath = "";
+                    img.style.filter = "contrast(" + rnd(1.1, 1.6).toFixed(2) + ") saturate(" + rnd(1, 2.2).toFixed(2) + ") hue-rotate(" + rnd(-25, 25).toFixed(0) + "deg)";
+                    var r = rnd(3, 8);
+                    img.style.boxShadow = (-r).toFixed(1) + "px 0 0 rgba(255,0,60,.55), " + r.toFixed(1) + "px 0 0 rgba(0,255,255,.35)";
+                    setTimeout(frame, rnd(30, 70));
+                })();
+            }
+            function schedule() { setTimeout(burst, rnd(10000, 20000)); }
+            schedule();
+        }
+
         var finished = false;
         function finish() {
             if (finished) return;
@@ -114,6 +144,7 @@ title: Ignight Bio
             [outG, photo, outR, links].forEach(function (el) { el.style.display = "block"; el.classList.add("show"); });
             skip.style.display = "none";
             parkCursor();
+            startPhotoGlitch();
         }
 
         /* hide the readable copy, show the animated one */
@@ -123,15 +154,15 @@ title: Ignight Bio
         if (reduce) { finish(); return; }
         skip.style.display = "block";
 
-        /* uneven typing rhythm: base ~25ms per key (15% slower than before), jitter on every key,
+        /* uneven typing rhythm: base ~29ms per key, jitter on every key,
            small pauses after spaces and punctuation, and the occasional longer hesitation */
         function keyDelay(ch) {
-            var d = 25 * (0.4 + Math.random() * 1.4);
-            if (ch === " ") d += Math.random() * 35;
-            if (",;:".indexOf(ch) >= 0) d += 90 + Math.random() * 120;
-            if (".!?".indexOf(ch) >= 0) d += 180 + Math.random() * 220;
-            if (Math.random() < 0.04) d += 120 + Math.random() * 260;
-            if (Math.random() < 0.08) d *= 0.35;
+            var d = 29 * (0.3 + Math.random() * 1.7);                /* wide jitter on every key */
+            if (ch === " ") d += Math.random() * 60;
+            if (",;:".indexOf(ch) >= 0) d += 110 + Math.random() * 160;
+            if (".!?".indexOf(ch) >= 0) d += 200 + Math.random() * 280;
+            if (Math.random() < 0.07) d += 140 + Math.random() * 360;  /* hesitation */
+            if (Math.random() < 0.10) d *= 0.3;                       /* quick burst */
             return d;
         }
 
@@ -188,7 +219,7 @@ title: Ignight Bio
                     }
                     s++;
                     if (s < steps.length) setTimeout(step, 70 + Math.random() * 60);
-                    else { img.style.opacity = "1"; cvs.style.display = "none"; setTimeout(done, 500); }
+                    else { img.style.opacity = "1"; cvs.style.display = "none"; startPhotoGlitch(); setTimeout(done, 500); }
                 })();
             }
             if (img.complete && img.naturalWidth) go(); else img.addEventListener("load", go);
