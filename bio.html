@@ -57,6 +57,8 @@ title: Ignight Bio
         <a href="/">&gt; return_home</a>
     </div>
 
+    <div id="bio-back"><a href="/" aria-label="Back to home">&lt;</a></div>
+
     <div id="bio-skip" aria-hidden="true">[ tap or press any key to skip ]</div>
 </div>
 
@@ -131,6 +133,12 @@ title: Ignight Bio
             schedule();
         }
 
+        function showBack() {
+            var back = document.getElementById("bio-back");
+            back.style.display = "grid";
+            requestAnimationFrame(function () { back.classList.add("show"); });
+        }
+
         var finished = false;
         function finish() {
             if (finished) return;
@@ -144,6 +152,7 @@ title: Ignight Bio
             skip.style.display = "none";
             parkCursor();
             startPhotoGlitch();
+            showBack();
         }
 
         /* hide the readable copy, show the animated one */
@@ -267,6 +276,7 @@ title: Ignight Bio
                 derezPhoto(function () {
                     decodeRed(function () {
                         setTimeout(parkCursor, 500);
+                        setTimeout(showBack, 700);
                         links.style.display = "block";
                         requestAnimationFrame(function () { links.classList.add("show"); });
                         skip.style.display = "none";
@@ -379,6 +389,28 @@ title: Ignight Bio
     }
     #bio-links a:hover { text-shadow: 2px 0 rgba(255, 0, 60, .7), -2px 0 rgba(0, 255, 255, .5); }
 
+    /* back button, same as the Bookings page: fixed on the left, vertically centered */
+    #bio-back {
+        display: none;
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4em;
+        align-items: center;
+        justify-items: center;
+        z-index: 10001;
+        opacity: 0;
+        transition: opacity .8s ease;
+    }
+    #bio-back.show { opacity: 1; }
+    #bio-back a {
+        font-size: 28pt;
+        text-decoration: none;
+        color: #ff3b2f !important;
+        text-shadow: 0 0 2px rgba(255, 59, 47, .9), 0 0 10px rgba(255, 30, 20, .45);
+    }
+
     #bio-skip {
         display: none;
         position: fixed;
@@ -392,5 +424,7 @@ title: Ignight Bio
     @media screen and (max-width: 600px) {
         #bio-term { font-size: 14px; padding: 2vh 14px 10vh; }
         #bio-skip { left: 0; right: 0; text-align: center; }
+        /* on phones the back button sits at the bottom, full width, like the Bookings page */
+        #bio-back { position: relative; width: 100%; top: auto; bottom: auto; padding: 1em 0 0; }
     }
 </style>
