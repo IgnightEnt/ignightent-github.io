@@ -136,16 +136,31 @@ layout: base
         margin-bottom: 1em;
     }
 
+    /* intro text pinned to the top, nav pinned to the bottom, logo centered between */
     #index-container {
         width: 90%;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 1.5rem 0;
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding-bottom: var(--margin);
+        justify-content: space-between;
     }
 
     #title-container {
-        margin-bottom: 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #title-container #intro-text {
+        margin-bottom: auto;
+    }
+
+    #title-container .title-image {
+        margin: auto 0;
     }
 
     #title-text {
