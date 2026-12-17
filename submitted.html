@@ -1,0 +1,163 @@
+---
+layout: base
+title: Request received
+---
+<meta name="robots" content="noindex">
+
+<div id="term">
+    <div id="term-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span id="term-title">ignight@booking:~</span>
+    </div>
+    <div id="term-body">
+        <pre id="term-out"></pre>
+        <div id="term-done">
+            <p class="ok">[ OK ] TRANSMISSION COMPLETE</p>
+            <p>Your booking request is in. We'll be in touch.</p>
+            <p>Stay lit.</p>
+            <a id="term-home" href="/">&gt; return_home<span class="cursor">_</span></a>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var lines = [
+            "> ./send_booking_request --to ignight",
+            "  connecting to mainframe ..... ok",
+            "  encrypting payload .......... ok",
+            "  uploading booking_request.dat",
+            "BAR",
+            "  verifying checksum .......... ok",
+            "  routing to the team ......... ok"
+        ];
+        var out = document.getElementById("term-out");
+        var done = document.getElementById("term-done");
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var width = 20;
+
+        function bar(pct) {
+            var n = Math.round(pct / 100 * width);
+            return "  [" + "#".repeat(n) + ".".repeat(width - n) + "] " + String(pct).padStart(3, " ") + "%";
+        }
+
+        if (reduce) {
+            out.textContent = lines.map(function (l) { return l === "BAR" ? bar(100) : l; }).join("\n");
+            done.style.display = "block";
+            return;
+        }
+
+        var i = 0;
+        function nextLine() {
+            if (i >= lines.length) {
+                setTimeout(function () { done.style.display = "block"; }, 300);
+                return;
+            }
+            var line = lines[i++];
+            if (line === "BAR") {
+                var pct = 0;
+                var start = out.textContent;
+                var t = setInterval(function () {
+                    pct = Math.min(100, pct + Math.ceil(Math.random() * 9));
+                    out.textContent = start + bar(pct) + "\n";
+                    if (pct >= 100) { clearInterval(t); setTimeout(nextLine, 250); }
+                }, 70);
+                return;
+            }
+            var c = 0;
+            var typeIt = setInterval(function () {
+                out.textContent += line.charAt(c++);
+                if (c >= line.length) {
+                    clearInterval(typeIt);
+                    out.textContent += "\n";
+                    setTimeout(nextLine, 120);
+                }
+            }, i === 1 ? 22 : 7);
+        }
+        setTimeout(nextLine, 400);
+    })();
+</script>
+
+<style>
+    #term {
+        width: min(720px, 92vw);
+        border: 1px solid var(--color-dim);
+        background: #0a0000;
+        box-shadow: 0 0 0 1px #000, 0 0 30px rgba(255, 30, 20, .25);
+        text-align: left;
+    }
+
+    #term-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--color-dim);
+        background: #1a0000;
+    }
+
+    .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        border: 1px solid var(--color-foreground);
+        box-shadow: var(--glow);
+    }
+
+    .dot:first-child {
+        background: var(--color-foreground);
+    }
+
+    #term-title {
+        margin-left: auto;
+        margin-right: auto;
+        font-size: 14px;
+        color: var(--color-dim);
+        transform: translateX(-20px);
+    }
+
+    #term-body {
+        padding: 20px 22px 26px;
+        font-size: 15px;
+        line-height: 1.6;
+        min-height: 300px;
+    }
+
+    #term-out {
+        font-family: inherit;
+        white-space: pre-wrap;
+        margin: 0;
+    }
+
+    #term-done {
+        display: none;
+        margin-top: 1em;
+    }
+
+    #term-done p {
+        margin-bottom: .4em;
+    }
+
+    #term-done .ok {
+        color: var(--color-hot);
+        font-size: 18px;
+    }
+
+    #term-home {
+        display: inline-block;
+        margin-top: 1em;
+        text-decoration: none;
+        color: var(--color-hot) !important;
+    }
+
+    #term-home .cursor {
+        animation: blink 1s infinite steps(1);
+    }
+
+    @media screen and (max-width: 600px) {
+        #term-body {
+            font-size: 12px;
+            padding: 14px;
+        }
+    }
+</style>
