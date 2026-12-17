@@ -1,9 +1,8 @@
-/* this is an example of importing a google font */
-/* Locate the font you want and put the name where "Permanent+Marker" is (use + if there's a space in the name) */
-/* When referencing it below, type it like this 'Permanent Marker' */
-@import "https://fonts.googleapis.com/css?family=Permanent+Marker";
+/* ===== IGNIGHT // RED PILL TERMINAL THEME ===== */
+/* Font matches the HoneyBook booking form (Cutive Mono) */
+@import "https://fonts.googleapis.com/css2?family=Cutive+Mono&display=swap";
 
-/* this is an example of importing a font placed in the user-fonts folder */
+/* handwriting font kept here in case you want it back on anything */
 @font-face {
     font-family: "mhandby";
     src: url("user-fonts/mHandby_Font.woff2") format("woff2"),
@@ -11,52 +10,202 @@
 }
 
 :root {
-    /* color of the whole page */
+    /* page background: black, so the logo image blends in */
     --color-background: #000000;
-    /* color of text elements */
-    --color-foreground: rgb(255, 255, 255);
+    /* main text: red phosphor */
+    --color-foreground: #ff3b2f;
+    /* dimmer red for secondary text */
+    --color-dim: #a3201a;
+    /* hot highlight on hover */
+    --color-hot: #ffd2c8;
+    --glow: 0 0 2px rgba(255, 59, 47, .9), 0 0 10px rgba(255, 30, 20, .45);
 }
 
-/* these are settings for all text */
-/* replace "Scaffolding" with the name of the font you want to use */
+html {
+    background-color: var(--color-background);
+}
+
 body {
-    font-family: 'mhandby', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Cutive Mono', 'Courier New', Courier, monospace;
+    letter-spacing: .04em;
+    text-shadow: var(--glow);
+    animation: flicker 6s infinite steps(1);
 }
 
-/* this is the title text */
-/* you can copy the font-family line from above and paste it here to use a different font for the title */
+/* ---- CRT scanlines over everything ---- */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom,
+            rgba(0, 0, 0, 0) 0px,
+            rgba(0, 0, 0, 0) 2px,
+            rgba(0, 0, 0, .35) 3px,
+            rgba(0, 0, 0, 0) 4px);
+}
+
+/* ---- static noise + dark vignette for the bit-degraded look ---- */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .75) 100%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: .14;
+    animation: static-shift .4s infinite steps(2);
+}
+
+@keyframes static-shift {
+    0% { background-position: 0 0, 0 0; }
+    50% { background-position: 0 0, 37px 61px; }
+    100% { background-position: 0 0, -23px 17px; }
+}
+
+/* occasional CRT flicker */
+@keyframes flicker {
+    0%, 100% { opacity: 1; }
+    41% { opacity: .93; }
+    42% { opacity: 1; }
+    77% { opacity: .96; }
+    78% { opacity: 1; }
+}
+
+/* ---- header image: crunchy, slightly degraded ---- */
+.title-image {
+    filter: contrast(1.15) saturate(1.25);
+    image-rendering: pixelated;
+}
+
+/* ---- title (hidden on the home page right now) ---- */
 #title-text {
-    /* this is the title size and will change based on the browser's width */
-    /* use 10vw for a medium sized name like John Smith */
-    /* use 8vw for a longer name like Pedestrian Tactics */
-    /* use 20vw for a shorter name like Klippee */
-    font-size: 20vw;
+    font-size: 12vw;
 }
 
-/* this is the style for the intro text */
-#intro-text p {
-    font-size: 32pt;
+/* ---- intro text: "Lit Music, Art, and Events by Ignight" ---- */
+#intro-text p,
+#intro-text h1 {
+    font-size: 22pt;
+    text-transform: uppercase;
 }
 
-/* this is the style for the link text */
 #intro-text a {
-    font-size: 32pt;
-    text-decoration: ;
-    color: darkorange;
+    font-size: 22pt;
+    color: var(--color-hot);
+    text-decoration: none;
 }
 
-/* this will show up on custom pages */
-.custom-page-text {
-    font-size: 32pt;
+/* blinking terminal cursor after the intro line */
+#intro-text p::after,
+#intro-text h1::after {
+    content: "_";
+    margin-left: .15em;
+    animation: blink 1s infinite steps(1);
 }
 
-/* this is the style for the links */
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+/* ---- nav links: terminal commands ---- */
 .menu-link {
-    font-size: 24pt;
+    font-size: 20pt;
+    text-transform: uppercase;
 }
 
-/* this will cap the width of the title, images, and description */
-/* you can use a percentage of the whole page or a pixel value */
+.menu-link::before {
+    content: "> ";
+    color: var(--color-dim);
+}
+
+a.menu-link:hover,
+a.menu-link:focus {
+    color: var(--color-hot) !important;
+    text-shadow: 2px 0 rgba(0, 255, 255, .5), -2px 0 rgba(255, 0, 60, .8), var(--glow);
+    animation: glitch .25s infinite steps(2);
+}
+
+@keyframes glitch {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(-1px, 1px); }
+    100% { transform: translate(1px, -1px); }
+}
+
+/* ---- custom pages (Bio, Bookings) ---- */
+.custom-page-text {
+    font-size: 16pt;
+    line-height: 1.5;
+}
+
+.custom-page-text h1 {
+    font-size: 30pt;
+    text-transform: uppercase;
+    margin-bottom: .6em;
+}
+
+.custom-page-text blockquote {
+    color: var(--color-hot);
+    border-left: 2px solid var(--color-dim);
+    padding-left: 1em;
+    margin: 1em 0 1.5em;
+}
+
+.custom-page-text strong,
+.custom-page-text u {
+    color: var(--color-hot);
+}
+
+.custom-page-text img {
+    filter: contrast(1.15) saturate(.9) sepia(.35) hue-rotate(-25deg);
+    image-rendering: pixelated;
+    max-width: 600px;
+}
+
+#back-button a {
+    font-size: 28pt;
+}
+
+/* the HoneyBook form keeps its own look; no glow inside it */
+#booking-form {
+    text-shadow: none;
+}
+
+/* cap the width of the title, images, and description */
 #title-container {
     width: 60%;
+}
+
+@media screen and (max-width: 900px) {
+    #title-container {
+        width: 90%;
+    }
+
+    #intro-text p,
+    #intro-text h1,
+    #intro-text a {
+        font-size: 15pt;
+    }
+
+    .menu-link {
+        font-size: 16pt;
+    }
+
+    .custom-page-text {
+        font-size: 13pt;
+    }
+}
+
+/* respect people who turn off motion */
+@media (prefers-reduced-motion: reduce) {
+    body,
+    body::after,
+    #intro-text p::after,
+    #intro-text h1::after,
+    a.menu-link:hover {
+        animation: none !important;
+    }
 }
