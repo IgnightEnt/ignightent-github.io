@@ -31,8 +31,8 @@ vertical-links: false
 # adding the parameter new-tab and setting it to true will open the link in a new browser tab
 links:
 
-- title: Spotify
-  url: https://open.spotify.com/artist/4oirzK5mrj6EN8e484jlj3
+- title: Music
+  url: https://ignight.bandcamp.com/
   new-tab: true
 
 - title: Instagram
