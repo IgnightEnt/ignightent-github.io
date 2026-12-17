@@ -160,8 +160,7 @@ a.menu-link:focus {
 }
 
 .custom-page-text img {
-    filter: contrast(1.15) saturate(.9) sepia(.35) hue-rotate(-25deg);
-    image-rendering: pixelated;
+    filter: contrast(1.05);
     max-width: 600px;
 }
 

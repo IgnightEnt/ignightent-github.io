@@ -1,7 +1,7 @@
 ---
 title: Ignight Bio
 ---
-<img src="https://www.dropbox.com/s/5i8oiiensxojtbz/Ignight%20Artist%20Profile%20Pic%20Cropped.jpg?raw=1">
+<img src="/user-images/Mike%20Ignight%20Pyro%20Flames.jpg" alt="Mike Ignight with pyro flames">
 # **Ignight Bio**
 >" To light up the night 🔥🌙  Sparking connections, igniting our inner fire, and spreading the light of consciousness - The most lit Human experience. "
 
