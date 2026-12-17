@@ -169,8 +169,8 @@ layout: base
             for (var i = 0; i < cols * rows; i++) { chars.push(pick()); life.push(0); }
             drops = [];
             for (var c = 0; c < cols; c++) {
-                if (Math.random() < .8) drops.push(newDrop(c, true));
-                if (Math.random() < .25) drops.push(newDrop(c, true));
+                if (Math.random() < .68) drops.push(newDrop(c, true));   /* ~15% fewer strands than the reference density */
+                if (Math.random() < .21) drops.push(newDrop(c, true));
             }
         }
 
