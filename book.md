@@ -32,4 +32,15 @@ title: Book Ignight
             font-size: 14pt;
         }
     }
+    /* phones: give the form the full screen width */
+    @media screen and (max-width: 700px) {
+        html body #custom-page-container {
+            width: 100%;
+            padding: 0 6px;
+            box-sizing: border-box;
+        }
+        html body #booking-form {
+            margin-top: .5rem;
+        }
+    }
 </style>

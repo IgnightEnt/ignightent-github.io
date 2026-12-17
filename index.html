@@ -365,4 +365,88 @@ layout: base
             margin-bottom: 1em;
         }
     }
+    /* ===== PHONE LAYOUT (screens up to 700px wide) =====
+       selectors start with "html body" so they win over the site-wide styles, which load later */
+    @media (max-width: 700px) {
+        html, body {
+            overflow-x: hidden;
+        }
+
+        html body #container {
+            height: calc(100svh - calc(var(--margin) * 2));   /* svh = the visible screen, not hidden behind the phone's address bar */
+            min-height: 0;
+            width: calc(100% - calc(var(--margin) * 2));
+        }
+
+        html body #intro-text::before {
+            inset: -1em 0;
+        }
+
+        html body #index-container {
+            width: 100%;
+            box-sizing: border-box;
+            padding: max(18px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+        }
+
+        html body #title-container {
+            width: 100%;
+        }
+
+        /* top line: bigger and easier to read */
+        html body #intro-text p,
+        html body #intro-text h1,
+        html body #intro-text a {
+            font-size: 17px;
+            line-height: 1.45;
+            letter-spacing: .08em;
+        }
+
+        /* logo: wide across the screen, lettering near the middle */
+        html body #title-container .title-image {
+            width: 100%;
+            max-width: 520px;
+            transform: translateY(-4%);
+        }
+
+        /* nav: big full-width terminal buttons, easy to tap */
+        html body #menu-links {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        html body #menu-links::before {
+            display: none;
+        }
+
+        html body #menu-links a.menu-link {
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0;
+            display: block;
+            font-size: 22px;
+            line-height: 1;
+            letter-spacing: .1em;
+            text-align: left;
+            padding: 15px 18px;
+            border: 1px solid rgba(255, 59, 47, .45);
+            background: rgba(0, 0, 0, .78);
+            box-shadow: inset 0 0 12px rgba(255, 30, 20, .12);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html body #menu-links a.menu-link:active {
+            background: rgba(255, 40, 30, .18);
+            border-color: #ff3b2f;
+        }
+
+        /* short phones: tighten everything so the whole menu still fits on one screen */
+        @media (max-height: 700px) {
+            html body #menu-links { gap: 7px; }
+            html body #menu-links a.menu-link { font-size: 19px; padding: 11px 16px; }
+            html body #intro-text p, html body #intro-text a { font-size: 15px; }
+        }
+    }
 </style>
