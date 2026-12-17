@@ -80,6 +80,17 @@ title: Ignight Bio
             return d;
         }
 
+        /* park a blinking cursor at the end of the last line ("> stay lit") */
+        function parkCursor() {
+            var last = outR.lastElementChild;
+            if (!last || last.querySelector(".cur")) return;
+            last.textContent = last.textContent.replace(/_\s*$/, "");
+            var cur = document.createElement("span");
+            cur.className = "cur";
+            cur.textContent = "█";
+            last.appendChild(cur);
+        }
+
         var finished = false;
         function finish() {
             if (finished) return;
@@ -91,6 +102,7 @@ title: Ignight Bio
             img.style.opacity = "1";
             [outG, photo, outR, links].forEach(function (el) { el.style.display = "block"; el.classList.add("show"); });
             skip.style.display = "none";
+            parkCursor();
         }
 
         /* hide the readable copy, show the animated one */
@@ -207,6 +219,7 @@ title: Ignight Bio
             typeGreen(function () {
                 derezPhoto(function () {
                     decodeRed(function () {
+                        setTimeout(parkCursor, 500);
                         links.style.display = "block";
                         requestAnimationFrame(function () { links.classList.add("show"); });
                         links.scrollIntoView({ block: "nearest", behavior: "smooth" });
