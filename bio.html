@@ -27,17 +27,6 @@ title: Ignight Bio
 
     <!-- part 3: red, decodes in -->
     <div id="src-red" class="red">
-        <p>Mike Ignight was born a drummer. At 8 years old he was already making noise on piano and percussion, because noise felt like truth.</p>
-        <p>Symphonic band. Orchestra. Rock, punk, ska, metal. Prep school, high school, college.</p>
-        <p>He was learning the code before he knew he was reading it.</p>
-        <p>The 90s showed him electronic music. Then, in 2010, Tiësto at Ultra Miami showed him the fire.</p>
-        <p>One night. One crowd. The choice was made: the sticks became decks. He would produce. He would DJ. There was no going back.</p>
-        <p class="gap"></p>
-        <p class="sys">&gt; cat now.log</p>
-        <p>He has opened for Autograf, Curbi, N2N, Yolanda Be Cool and SkiiTour, taken a DJ lesson from A-Trak, and shared stages with Skrillex, Zeds Dead, Diplo, Flosstradamus, Destructo, Louis the Child, Anna Lunoe, Wax Motif, Kill the Noise, Tchami, and more.</p>
-        <p>You haven't heard of Ignight because he kept to the shadows.</p>
-        <p>That ends now.</p>
-        <p class="gap"></p>
         <p>Most nightlife sells you a way to forget. Ignight offers a way to remember: who you are, who's beside you, and what happens when we lose ourselves in the music together.</p>
         <p>That's why he co-founded Sundown Music Festival, Secret Dance Addiction and Ignight Entertainment: to build nights that leave people healthier, more connected and more awake than when they arrived.</p>
         <p class="gap"></p>
@@ -49,7 +38,18 @@ title: Ignight Bio
         <p>This is your invitation.</p>
         <p class="hot">Step into the fire.</p>
         <p class="gap"></p>
-        <p class="sys">&gt; stay lit_</p>
+        <p class="sys staylit">&gt; stay lit_</p>
+        <p class="gap"></p>
+        <p>Mike Ignight was born a drummer. At 8 years old he was already making noise on piano and percussion, because noise felt like truth.</p>
+        <p>Symphonic band. Orchestra. Rock, punk, ska, metal. Prep school, high school, college.</p>
+        <p>He was learning the code before he knew he was reading it.</p>
+        <p>The 90s showed him electronic music. Then, in 2010, Tiësto at Ultra Miami showed him the fire.</p>
+        <p>One night. One crowd. The choice was made: the sticks became decks. He would produce. He would DJ. There was no going back.</p>
+        <p class="gap"></p>
+        <p class="sys">&gt; cat now.log</p>
+        <p>He has opened for Autograf, Curbi, N2N, Yolanda Be Cool and SkiiTour, taken a DJ lesson from A-Trak, and shared stages with Skrillex, Zeds Dead, Diplo, Flosstradamus, Destructo, Louis the Child, Anna Lunoe, Wax Motif, Kill the Noise, Tchami, and more.</p>
+        <p>You haven't heard of Ignight because he kept to the shadows.</p>
+        <p>That ends now.</p>
     </div>
     <div id="out-red" class="red" aria-hidden="true"></div>
 
@@ -91,9 +91,9 @@ title: Ignight Bio
             return d;
         }
 
-        /* park a blinking cursor at the end of the last line ("> stay lit") */
+        /* park a blinking cursor at the end of the "> stay lit" line */
         function parkCursor() {
-            var last = outR.lastElementChild;
+            var last = outR.querySelector(".staylit");
             if (!last || last.querySelector(".cur")) return;
             last.textContent = last.textContent.replace(/_\s*$/, "");
             var cur = document.createElement("span");
