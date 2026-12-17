@@ -41,6 +41,7 @@ title: Ignight Bio
         <p class="sys">&gt; stay lit_</p>
     </div>
 
+    <div id="bio-intro" aria-hidden="true"></div>
     <pre id="bio-out" aria-hidden="true"></pre>
 
     <div id="bio-end">
@@ -61,6 +62,7 @@ title: Ignight Bio
         var out = document.getElementById("bio-out");
         var end = document.getElementById("bio-end");
         var skip = document.getElementById("bio-skip");
+        var intro = document.getElementById("bio-intro");
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         var lines = Array.prototype.map.call(src.querySelectorAll("p"), function (p) {
@@ -78,6 +80,7 @@ title: Ignight Bio
         function finish() {
             if (finished) return;
             finished = true;
+            intro.style.display = "none";
             out.innerHTML = "";
             lines.forEach(function (l) { lineEl(l).textContent = l.text; });
             skip.style.display = "none";
@@ -103,14 +106,14 @@ title: Ignight Bio
             el.appendChild(cursor);
             if (!l.text) { cursor.remove(); setTimeout(next, 250); return; }
             var c = 0;
-            var speed = l.cls === "sys" ? 28 : 16;
+            var speed = l.cls === "sys" ? 14 : 8;
             (function type() {
                 if (finished) return;
                 el.insertBefore(document.createTextNode(l.text.charAt(c++)), cursor);
                 if (c < l.text.length) {
-                    setTimeout(type, speed + (Math.random() < .05 ? 120 : 0));
+                    setTimeout(type, speed + (Math.random() < .04 ? 90 : 0));
                 } else {
-                    setTimeout(function () { cursor.remove(); next(); }, l.cls === "hot" ? 700 : 260);
+                    setTimeout(function () { cursor.remove(); next(); }, l.cls === "hot" ? 600 : 160);
                 }
                 window.scrollTo(0, document.body.scrollHeight);
             })();
@@ -123,7 +126,37 @@ title: Ignight Bio
             }, { passive: true });
         });
 
-        setTimeout(next, 600);
+        /* Neo-style opener: blank screen, cursor, short lines that type, hold, then wipe */
+        var introLines = ["Wake up...", "The night has you...", "Follow the fire."];
+        function runIntro(k) {
+            if (finished) return;
+            if (k >= introLines.length) {
+                intro.style.display = "none";
+                setTimeout(next, 500);
+                return;
+            }
+            intro.textContent = "";
+            var cur = document.createElement("span");
+            cur.className = "cur";
+            cur.textContent = "█";
+            intro.appendChild(cur);
+            var txt = introLines[k], c = 0;
+            setTimeout(function type() {
+                if (finished) return;
+                intro.insertBefore(document.createTextNode(txt.charAt(c++)), cur);
+                if (c < txt.length) {
+                    setTimeout(type, 55 + Math.random() * 70);
+                } else {
+                    setTimeout(function () {
+                        intro.textContent = "";
+                        intro.appendChild(cur);
+                        setTimeout(function () { runIntro(k + 1); }, 650);
+                    }, 1700);
+                }
+            }, k === 0 ? 1400 : 250);
+        }
+        intro.style.display = "block";
+        runIntro(0);
     })();
 </script>
 
@@ -161,6 +194,13 @@ title: Ignight Bio
     }
 
     #bio-src p { margin-bottom: .2em; }
+
+    #bio-intro {
+        display: none;
+        font-size: 22px;
+        min-height: 1.6em;
+        color: var(--color-foreground);
+    }
 
     #bio-out {
         display: none;
@@ -214,6 +254,7 @@ title: Ignight Bio
 
     @media screen and (max-width: 600px) {
         #bio-term { font-size: 14px; padding: 2vh 14px 10vh; }
+        #bio-intro { font-size: 17px; }
         #bio-skip { left: 0; right: 0; text-align: center; }
     }
 </style>
