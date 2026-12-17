@@ -89,12 +89,12 @@ body::after {
 /* ---- intro text: "Lit Music, Art, and Events by Ignight" ---- */
 #intro-text p,
 #intro-text h1 {
-    font-size: 22pt;
+    font-size: 15pt;
     text-transform: uppercase;
 }
 
 #intro-text a {
-    font-size: 22pt;
+    font-size: 15pt;
     color: var(--color-hot);
     text-decoration: none;
 }
@@ -173,18 +173,18 @@ a.menu-link:focus {
 
 /* cap the width of the title, images, and description */
 #title-container {
-    width: 60%;
+    width: 40%;
 }
 
 @media screen and (max-width: 900px) {
     #title-container {
-        width: 90%;
+        width: 60%;
     }
 
     #intro-text p,
     #intro-text h1,
     #intro-text a {
-        font-size: 15pt;
+        font-size: 10pt;
     }
 
     .menu-link {
