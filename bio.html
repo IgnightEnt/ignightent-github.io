@@ -100,6 +100,18 @@ title: Ignight Bio
         if (reduce) { finish(); return; }
         skip.style.display = "block";
 
+        /* uneven typing rhythm: base ~25ms per key (15% slower than before), jitter on every key,
+           small pauses after spaces and punctuation, and the occasional longer hesitation */
+        function keyDelay(ch) {
+            var d = 25 * (0.4 + Math.random() * 1.4);
+            if (ch === " ") d += Math.random() * 35;
+            if (",;:".indexOf(ch) >= 0) d += 90 + Math.random() * 120;
+            if (".!?".indexOf(ch) >= 0) d += 180 + Math.random() * 220;
+            if (Math.random() < 0.04) d += 120 + Math.random() * 260;
+            if (Math.random() < 0.08) d *= 0.35;
+            return d;
+        }
+
         /* ---- step 1: type the green lines ---- */
         function typeGreen(done) {
             var i = 0;
@@ -114,8 +126,8 @@ title: Ignight Bio
                 (function type() {
                     if (finished) return;
                     el.insertBefore(document.createTextNode(l.text.charAt(c++)), cur);
-                    if (c < l.text.length) setTimeout(type, 22 + (Math.random() < .05 ? 110 : 0));
-                    else setTimeout(function () { cur.remove(); next(); }, 380);
+                    if (c < l.text.length) setTimeout(type, keyDelay(l.text.charAt(c - 1)));
+                    else setTimeout(function () { cur.remove(); next(); }, 440 + Math.random() * 420);
                 })();
             })();
         }
@@ -232,8 +244,10 @@ title: Ignight Bio
     }
 
     #bio-term {
+        width: 100%;
         max-width: 860px;
         margin: 0 auto;
+        box-sizing: border-box;
         padding: 4vh 0 10vh;
         text-align: left;
         font-size: 17px;
