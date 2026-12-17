@@ -8,10 +8,14 @@ title: Ignight Bio
 
     <!-- part 1: green, typed out -->
     <div id="src-green" class="green">
-        <p>You've felt it.</p>
-        <p>In the dark, on the dance floor, when the bass hits and for one second everything else falls away.</p>
-        <p>That feeling is not an accident. It's a signal.</p>
-        <p>Something in you is waking up.</p>
+        <!-- data-hold = pause after the line (ms); <span class="pause"></span> = 1 sec pause mid-line -->
+        <p data-hold="1000">You've felt it</p>
+        <p data-hold="1000">In the dark</p>
+        <p data-hold="1000">On the dance floor</p>
+        <p>When the bass hits and for one second<span class="pause"></span> everything else falls away.</p>
+        <p data-hold="1000">That feeling is not an accident.</p>
+        <p data-hold="1000">It's a signal.</p>
+        <p>Wake up.</p>
     </div>
     <pre id="out-green" class="green" aria-hidden="true"></pre>
 
@@ -71,7 +75,14 @@ title: Ignight Bio
                 return { text: p.textContent.replace(/\s+/g, " ").trim(), cls: p.className };
             });
         }
-        var greenLines = read(srcG), redLines = read(srcR);
+        var redLines = read(srcR);
+        /* green lines keep their pause markers (\u0001) and per-line hold times */
+        var greenLines = Array.prototype.map.call(srcG.querySelectorAll("p"), function (p) {
+            var c = p.cloneNode(true);
+            Array.prototype.forEach.call(c.querySelectorAll(".pause"), function (sp) { sp.replaceWith("\u0001"); });
+            var raw = c.textContent.replace(/\s+/g, " ").trim();
+            return { raw: raw, text: raw.replace(/\u0001/g, ""), cls: p.className, hold: parseInt(p.getAttribute("data-hold") || "0", 10) };
+        });
 
         function line(parent, l) {
             var d = document.createElement("div");
@@ -134,12 +145,14 @@ title: Ignight Bio
                 var cur = document.createElement("span");
                 cur.className = "cur"; cur.textContent = "█";
                 el.appendChild(cur);
-                var c = 0;
+                var c = 0, txt = l.raw;
                 (function type() {
                     if (finished) return;
-                    el.insertBefore(document.createTextNode(l.text.charAt(c++)), cur);
-                    if (c < l.text.length) setTimeout(type, keyDelay(l.text.charAt(c - 1)));
-                    else setTimeout(function () { cur.remove(); next(); }, 440 + Math.random() * 420);
+                    var ch = txt.charAt(c++);
+                    if (ch === "\u0001") { setTimeout(type, 1000); return; }
+                    el.insertBefore(document.createTextNode(ch), cur);
+                    if (c < txt.length) setTimeout(type, keyDelay(ch));
+                    else setTimeout(function () { cur.remove(); next(); }, l.hold || (440 + Math.random() * 420));
                 })();
             })();
         }
