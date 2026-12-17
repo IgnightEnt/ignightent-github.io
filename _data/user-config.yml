@@ -41,7 +41,10 @@ links:
 
 - title: Bio
   url: user-custom-page
-  
+
+- title: Book
+  url: book
+
 - title: Email
   url: mailto:ignightofficial@gmail.com
 
