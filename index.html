@@ -141,8 +141,8 @@ layout: base
         if (!cvs || !cvs.getContext) return;
         var ctx = cvs.getContext("2d");
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var glyphs = "01アイウエオカキクケコサシスセソタチツテトナニヌネノ#$%&<>/=+*";
-        var size = 16, cols, drops, speeds, w, h, dpr;
+        var glyphs = "01#$%&<>/|=+*:";
+        var size = 15, gap = 18, cols, drops, speeds, rows, heads, w, h, dpr;
 
         function setup() {
             dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -152,29 +152,39 @@ layout: base
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
             ctx.font = size + "px 'Cutive Mono', 'Courier New', monospace";
-            cols = Math.ceil(w / size);
-            drops = []; speeds = [];
+            cols = Math.ceil(w / gap);
+            drops = []; speeds = []; rows = []; heads = [];
             for (var i = 0; i < cols; i++) {
                 drops.push(Math.random() * -h / size);
                 speeds.push(0.35 + Math.random() * 0.65);
+                rows.push(-1);
+                heads.push("");
             }
         }
 
         function pick() { return glyphs.charAt(Math.floor(Math.random() * glyphs.length)); }
 
         function frame() {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.09)";        /* fade old characters into trails */
+            ctx.fillStyle = "rgba(0, 0, 0, 0.085)";       /* trail fades red -> black */
             ctx.fillRect(0, 0, w, h);
             for (var i = 0; i < cols; i++) {
-                var y = drops[i] * size, x = i * size;
-                if (y > 0) {
-                    ctx.fillStyle = "rgba(160, 20, 12, 0.9)";   /* trail red */
-                    ctx.fillText(pick(), x, y - size);
-                    ctx.fillStyle = "#ff8a78";                  /* bright head */
-                    ctx.fillText(pick(), x, y);
+                var row = Math.floor(drops[i]), y = row * size, x = i * gap;
+                if (y > 0 && row !== rows[i]) {          /* only draw when the drop reaches a new row */
+                    rows[i] = row;
+                    if (heads[i]) {                      /* last head: same symbol, now red */
+                        ctx.fillStyle = "#000";
+                        ctx.fillRect(x, y - 2 * size + 3, gap, size);
+                        ctx.fillStyle = "rgb(230, 40, 28)";
+                        ctx.fillText(heads[i], x, y - size);
+                    }
+                    heads[i] = pick();                   /* new white head */
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(x, y - size + 3, gap, size);
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillText(heads[i], x, y);
                 }
                 drops[i] += speeds[i];
-                if (y > h && Math.random() > 0.975) { drops[i] = Math.random() * -20; speeds[i] = 0.35 + Math.random() * 0.65; }
+                if (y > h && Math.random() > 0.975) { drops[i] = Math.random() * -20; speeds[i] = 0.35 + Math.random() * 0.65; heads[i] = ""; }
             }
         }
 
@@ -200,7 +210,7 @@ layout: base
         inset: 0;
         z-index: 0;
         pointer-events: none;
-        opacity: .6;
+        opacity: .8;
         -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,.18) 0%, rgba(0,0,0,.45) 35%, #000 75%);
         mask-image: radial-gradient(ellipse at center, rgba(0,0,0,.18) 0%, rgba(0,0,0,.45) 35%, #000 75%);
     }
