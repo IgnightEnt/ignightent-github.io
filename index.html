@@ -135,74 +135,123 @@ layout: base
 </script>
 
 <script>
-    /* red code rain behind the homepage */
+    /* red code rain behind the homepage: big blocky symbols on a grid, slow step-by-step fall,
+       long trails, white heads fading through red to black, symbols flickering in place */
     (function () {
         var cvs = document.getElementById("rain");
         if (!cvs || !cvs.getContext) return;
         var ctx = cvs.getContext("2d");
+        var low = document.createElement("canvas"), lctx = low.getContext("2d");   /* half-res buffer = blocky pixels */
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var glyphs = "01#$%&<>/|=+*:";
-        var size = 15, gap = 18, cols, drops, speeds, rows, heads, w, h, dpr;
-
-        function setup() {
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-            w = window.innerWidth; h = window.innerHeight;
-            cvs.width = w * dpr; cvs.height = h * dpr;
-            cvs.style.width = w + "px"; cvs.style.height = h + "px";
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
-            ctx.font = size + "px 'Cutive Mono', 'Courier New', monospace";
-            cols = Math.ceil(w / gap);
-            drops = []; speeds = []; rows = []; heads = [];
-            for (var i = 0; i < cols; i++) {
-                drops.push(Math.random() * -h / size);
-                speeds.push(0.35 + Math.random() * 0.65);
-                rows.push(-1);
-                heads.push("");
-            }
-        }
+        var SCALE = 2, CW = 9, CH = 13, FONT = "bold 15px 'Courier New', monospace";   /* sizes in half-res pixels */
+        var w, h, cols, rows, chars, life, drops;
 
         function pick() { return glyphs.charAt(Math.floor(Math.random() * glyphs.length)); }
 
-        function frame() {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.085)";       /* trail fades red -> black */
-            ctx.fillRect(0, 0, w, h);
-            for (var i = 0; i < cols; i++) {
-                var row = Math.floor(drops[i]), y = row * size, x = i * gap;
-                if (y > 0 && row !== rows[i]) {          /* only draw when the drop reaches a new row */
-                    rows[i] = row;
-                    if (heads[i]) {                      /* last head: same symbol, now red */
-                        ctx.fillStyle = "#000";
-                        ctx.fillRect(x, y - 2 * size + 3, gap, size);
-                        ctx.fillStyle = "rgb(230, 40, 28)";
-                        ctx.fillText(heads[i], x, y - size);
-                    }
-                    heads[i] = pick();                   /* new white head */
-                    ctx.fillStyle = "#000";
-                    ctx.fillRect(x, y - size + 3, gap, size);
-                    ctx.fillStyle = "#ffffff";
-                    ctx.fillText(heads[i], x, y);
-                }
-                drops[i] += speeds[i];
-                if (y > h && Math.random() > 0.975) { drops[i] = Math.random() * -20; speeds[i] = 0.35 + Math.random() * 0.65; heads[i] = ""; }
+        function newDrop(col, initial) {
+            return {
+                col: col,
+                row: initial ? Math.floor(Math.random() * rows) - rows : -Math.floor(Math.random() * rows),
+                every: 110 + Math.random() * 190,          /* ms per step: slow, uneven */
+                fade: 1 / (12 + Math.random() * 26),       /* trail length 12-38 symbols */
+                next: 0
+            };
+        }
+
+        function setup() {
+            w = Math.ceil(window.innerWidth / SCALE); h = Math.ceil(window.innerHeight / SCALE);
+            low.width = w; low.height = h;
+            cvs.width = w * SCALE; cvs.height = h * SCALE;
+            cvs.style.width = window.innerWidth + "px"; cvs.style.height = window.innerHeight + "px";
+            cols = Math.ceil(w / CW); rows = Math.ceil(h / CH) + 1;
+            chars = []; life = [];
+            for (var i = 0; i < cols * rows; i++) { chars.push(pick()); life.push(0); }
+            drops = [];
+            for (var c = 0; c < cols; c++) {
+                if (Math.random() < .8) drops.push(newDrop(c, true));
+                if (Math.random() < .25) drops.push(newDrop(c, true));
             }
+        }
+
+        function step(t) {
+            /* move drops */
+            drops.forEach(function (d, k) {
+                if (t < d.next) return;
+                d.next = t + d.every;
+                /* fade this drop's column a notch each step */
+                for (var r = 0; r < rows; r++) {
+                    var idx = r * cols + d.col;
+                    if (life[idx] > 0) life[idx] = Math.max(0, life[idx] - d.fade);
+                }
+                d.row++;
+                if (d.row >= 0 && d.row < rows) {
+                    var i2 = d.row * cols + d.col;
+                    life[i2] = 1;
+                    chars[i2] = pick();
+                }
+                if (d.row > rows + 40) drops[k] = newDrop(d.col, false);
+            });
+            /* flicker: a few lit symbols change in place */
+            for (var n = 0; n < cols * rows * 0.01; n++) {
+                var j = Math.floor(Math.random() * chars.length);
+                if (life[j] > 0) chars[j] = pick();
+            }
+        }
+
+        function draw() {
+            lctx.fillStyle = "#000";
+            lctx.fillRect(0, 0, w, h);
+            lctx.font = FONT;
+            lctx.textBaseline = "top";
+            for (var r = 0; r < rows; r++) {
+                for (var c = 0; c < cols; c++) {
+                    var L = life[r * cols + c];
+                    if (L <= 0.02) continue;
+                    if (L > 0.97) lctx.fillStyle = "#ffffff";                 /* head */
+                    else if (L > 0.88) lctx.fillStyle = "rgb(255,170,150)";   /* just behind the head */
+                    else {
+                        var a = Math.pow(L, 1.3);
+                        lctx.fillStyle = "rgb(" + Math.round(40 + 215 * a) + "," + Math.round(25 * a) + "," + Math.round(18 * a) + ")";
+                    }
+                    lctx.fillText(chars[r * cols + c], c * CW + 1, r * CH - 1, CW - 2);   /* squeeze glyphs tall and narrow */
+                }
+            }
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(low, 0, 0, w, h, 0, 0, w * SCALE, h * SCALE);
         }
 
         setup();
         window.addEventListener("resize", setup);
-        if (reduce) { for (var k = 0; k < 120; k++) frame(); return; }   /* one still frame */
 
-        var last = 0;
+        if (reduce) {                                   /* one still frame */
+            for (var k = 0; k < 60; k++) step(k * 400);
+            draw();
+            return;
+        }
         (function loop(t) {
             requestAnimationFrame(loop);
-            if (document.hidden || t - last < 55) return;     /* ~18 fps, paused in background tabs */
-            last = t;
-            frame();
+            if (document.hidden) return;
+            step(t);
+            draw();
         })(0);
     })();
 </script>
 
 <style>
+
+    /* soft dark patch behind the title and nav so they read cleanly over the rain */
+    #intro-text, #menu-links {
+        position: relative;
+    }
+    #intro-text::before, #menu-links::before {
+        content: "";
+        position: absolute;
+        inset: -1.2em -3em;
+        z-index: -1;
+        background: radial-gradient(ellipse at center, rgba(0,0,0,.92) 35%, rgba(0,0,0,.6) 60%, rgba(0,0,0,0) 78%);
+        pointer-events: none;
+    }
 
     /* code rain sits behind everything; dimmer toward the center so the logo and links stay clear */
     #rain {
@@ -210,7 +259,8 @@ layout: base
         inset: 0;
         z-index: 0;
         pointer-events: none;
-        opacity: .8;
+        opacity: .85;
+        image-rendering: pixelated;
         -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,.18) 0%, rgba(0,0,0,.45) 35%, #000 75%);
         mask-image: radial-gradient(ellipse at center, rgba(0,0,0,.18) 0%, rgba(0,0,0,.45) 35%, #000 75%);
     }
