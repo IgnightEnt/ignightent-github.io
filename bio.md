@@ -5,17 +5,24 @@ title: Ignight Bio
 # **Ignight Bio**
 >" To light up the night 🔥🌙  Sparking connections, igniting our inner fire, and spreading the light of consciousness - The most lit Human experience. "
 
+You've felt it. In the dark, on the dance floor, when the bass hits and for one second everything else falls away. That feeling is not an accident. It's a signal. Something in you is waking up.
+
 __Then__
 
-Mike Ignight is a drummer by nature.  A DJ by trade.  And a producer for fun.  He stated playing piano and percussion at the age of 8, because he thought it was cool to make noise.  Fast forward through the symphonic band, orchestra, rock, punk, ska, and metal band performances in prep-school, highschool and college...  Mike caught the electronic music bug in the 90s, but it was his first massive rave experience (seeing Tiesto perform at Ultra Miami 2010) that really sparked his fire; Mike was going to swap his sticks for decks, he was going to produce electronic music and be a DJ.
+Mike Ignight was born a drummer. At 8 years old he was already making noise on piano and percussion, because noise felt like truth. Symphonic band. Orchestra. Rock, punk, ska, metal, through prep school, high school and college. He was learning the code before he knew he was reading it.
+
+The 90s showed him electronic music. Then, in 2010, Tiësto at Ultra Miami showed him the fire. One night, one crowd, and the choice was made: the sticks became decks. He would produce. He would DJ. There was no going back.
 
 __Now__
 
-Ignight has been blessed to open for Autograf, Curbi, N2N, Yolanda Be Cool, SkiiTour, take a DJ lesson with A-Trak, and has shared the stage with Skrillex, Zeds Dead, Diplo, Flosstradamus, [Destructo, Louis the Child, Anna Lunoe, Wax Motif, Kill the Noise, Tchami](https://www.instagram.com/p/BbP1mW5hABx/), and more.  You likely haven't heard of Ignight yet because he enjoys his privacy...  Well, that's about to change.
+He has opened for Autograf, Curbi, N2N, Yolanda Be Cool and SkiiTour, taken a DJ lesson from A-Trak, and shared stages with Skrillex, Zeds Dead, Diplo, Flosstradamus, [Destructo, Louis the Child, Anna Lunoe, Wax Motif, Kill the Noise, Tchami](https://www.instagram.com/p/BbP1mW5hABx/), and more. You haven't heard of Ignight because he kept to the shadows. That ends now.
 
-Mike has set his sights on lighting people up by championing the charge for a healthier nightlife.  He co-founded of Sundown Music Festival, Sercret Dance Addiction, and Ignight Entertainment to invest in the mental & physical health of his audience.  Ignight believes that we go to events to connect to ourselves, to eachother, and to lose ourselves in the music.
+Most nightlife sells you a way to forget. Ignight offers a way to remember: who you are, who's beside you, and what happens when we lose ourselves in the music together. That's why he co-founded Sundown Music Festival, Secret Dance Addiction and Ignight Entertainment: to build nights that leave people healthier, more connected and more awake than when they arrived.
 
-Ignight's music reaches deep into the ancient wisdom & spiritualities of the soul, sparking a flame that spreads, igniting a light that illuminates.
-Ignight spans industries, genres, and formats; forging immersive audio for original productions, recording the most bizarre foley sounds, designing effects for videogames, and composing themes for cinema, all for one simple purpose: to light people up.
+The music draws on ancient wisdom and old spiritual fire: a spark that spreads, a light that shows you what's real. Original productions, immersive audio, the strangest foley sounds you've ever heard, effects for video games, themes for film. Different forms. One purpose.
 
-Stay lit
+To light you up.
+
+This is your invitation. Step into the fire.
+
+Stay lit 🔥

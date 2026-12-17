@@ -1,7 +1,6 @@
 ---
 title: Book Ignight
 ---
-<p class="book-sub">Clubs, festivals, private events. Tell us about your night.</p>
 
 <div id="booking-form">
 <div class="hb-p-5cf0a276da9217271d6c5444-9"></div><img height="1" width="1" style="display:none" src="https://www.honeybook.com/p.png?pid=5cf0a276da9217271d6c5444">
