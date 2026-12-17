@@ -111,6 +111,28 @@ layout: base
     })();
 </script>
 
+<script>
+    /* every 5-15 seconds, a 1-second glow pulse in red, orange or yellow */
+    (function () {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var logo = document.querySelector(".title-image");
+        if (!logo) return;
+        /* whole logo washes to one color: red, orange, yellow */
+        var hues = ["-46deg", "-30deg", "-8deg"];
+        function schedule() {
+            setTimeout(function () {
+                logo.style.setProperty("--pulse-hue", hues[Math.floor(Math.random() * hues.length)]);
+                logo.classList.remove("pulse");
+                void logo.offsetWidth;
+                logo.classList.add("pulse");
+                setTimeout(function () { logo.classList.remove("pulse"); }, 1000);
+                schedule();
+            }, 5000 + Math.random() * 10000);
+        }
+        schedule();
+    })();
+</script>
+
 <style>
     /* make the contents arrange themselves horizontally with 2rem space in between */
     #menu-links {
@@ -156,11 +178,23 @@ layout: base
     }
 
     #title-container #intro-text {
-        margin-bottom: auto;
+        margin-bottom: 0;
     }
 
+    /* equal space above and below the logo; nudged so the artwork itself sits at screen center */
     #title-container .title-image {
         margin: auto 0;
+        transform: translateY(9%);
+    }
+
+    /* random color pulse on the logo */
+    .title-image.pulse {
+        animation: logo-pulse 1s ease-in-out;
+    }
+
+    @keyframes logo-pulse {
+        0%, 100% { filter: grayscale(0) sepia(0) saturate(1.25) hue-rotate(0deg) brightness(1) contrast(1.15); }
+        50% { filter: grayscale(1) sepia(1) saturate(6) hue-rotate(var(--pulse-hue)) brightness(1.6) contrast(1.2); }
     }
 
     #title-text {
